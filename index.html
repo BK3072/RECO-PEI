@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b91c1c">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Reco PEI BVA</title>
+<link rel="manifest" id="manifest">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
+<style>
+@font-face{font-family:'Inter';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.1/files/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.1/files/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.1/files/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/files/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/files/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/files/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/files/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/files/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;font-family:var(--font),system-ui,sans-serif;color:var(--ink);background:var(--bg);--font:Inter;--ink:#0b1730;--mut:#3d4c6b}
+main{flex:1;min-height:0;position:relative}
+.tab{position:absolute;inset:0;overflow-y:auto;display:none;padding:10px 12px}
+.tab.on{display:block}
+#t-carte{padding:0;overflow:hidden}
+#t-carte.on{display:flex;flex-direction:column}
+#mapwrap{flex:1;position:relative;min-height:0;isolation:isolate}
+#map{position:absolute;inset:0}
+#draw{position:absolute;inset:0;z-index:1000;display:none;touch-action:none;background:rgba(37,99,235,.08)}
+#draw svg{width:100%;height:100%}
+#mapwrap .themebtn{position:absolute;top:10px;right:10px;z-index:900}
+#panel{padding:10px;max-height:46%;overflow-y:auto;background:var(--surface);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -4px 16px #0001}
+button,input,select,textarea{font-family:inherit;color:inherit}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:1px solid var(--line);border-radius:var(--pill);background:var(--surface);font-size:17px;font-weight:700;padding:10px 14px;margin:6px 0;text-align:center;box-shadow:var(--shadow)}
+.btn.light{background:var(--surface)}
+.btn.big{min-height:68px;font-size:20px}
+.btn.blue{background:var(--blue);border-color:transparent;color:#fff}
+.btn.green{background:var(--green);border-color:transparent;color:#fff}
+.btn.red{background:var(--red);border-color:transparent;color:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+input,select,textarea{width:100%;min-height:52px;font-size:17px;padding:12px 14px;border:var(--field);border-radius:var(--r2);background:var(--surface);margin:6px 0}
+textarea{min-height:74px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.muted{color:var(--mut);font-size:14px}
+.warn{background:#fef3c7;color:#4a2c00;border:3px solid #f59e0b;border-radius:14px;padding:10px;margin-top:8px;font-size:17px;font-weight:600;white-space:pre-wrap}
+.warn.bad{background:#fee2e2;color:#7a1620;border-color:#dc2626}
+.badge{display:inline-block;border-radius:20px;padding:3px 11px;font-size:13px;font-weight:700;background:#e2e8f0;color:#0b1730;margin:2px}
+.badge.g{background:#cdeedb;color:#0c5a32}.badge.r{background:#fbd3d6;color:#8c1c25}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+#gps{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;padding:6px 14px;border-radius:23px;background:#ffffffd9;font-size:14px;font-weight:700;line-height:1.2}
+.round{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:23px;border:1px solid var(--line);background:#ffffffd9;color:#0b1730;box-shadow:var(--shadow)}
+.progress{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;margin:2px 2px 8px}
+.progress span.track{flex:1;height:8px;border-radius:4px;background:var(--track);overflow:hidden}.progress i{display:block;height:100%;background:var(--bar)}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hero h2{font-size:46px;line-height:1.05;letter-spacing:-1px}
+.hero .addr{font-size:18px;font-weight:600;margin-top:2px}
+.hero .muted{line-height:1.5;margin-top:4px}
+.hero a{text-decoration:none;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:8px;margin:8px 0}
+.col{display:flex;flex-direction:column;gap:8px}
+.ano{min-height:54px;border:var(--field);border-radius:var(--tile);background:var(--surface);font-size:16px;font-weight:700;padding:6px 10px;box-shadow:var(--shadow)}
+.ano small{display:block;font-size:13px;opacity:.85;font-weight:500}
+.col .ano{flex:1}
+.ano[data-c]{display:flex;align-items:center;gap:9px;text-align:left;font-size:15.5px}
+/* couleurs identiques dans les deux colonnes */
+.ano.ok{background:var(--green);border-color:transparent;color:#fff}
+.ano.ko,.ano.on{background:var(--red);border-color:transparent;color:#fff}
+.actions{display:flex;gap:8px;align-items:center}
+.actions #shot{width:68px;min-width:68px;height:68px;padding:0}
+.actions #save{flex:1}
+.item{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r2);padding:12px 14px;margin-bottom:8px;min-height:58px;font-size:15px;box-shadow:var(--shadow)}
+.pin{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px system-ui;box-shadow:0 1px 4px #0006}
+nav{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;font-size:12px;font-weight:700;min-height:62px}
+#toast{pointer-events:none;position:fixed;left:10px;right:10px;top:10px;z-index:9999;background:#0b1730;color:#fff;padding:14px;border-radius:18px;font-weight:600;display:none;white-space:pre-wrap}
+img.preview{width:100%;border-radius:var(--r2);margin-top:6px}
+dialog{margin:auto;width:min(92vw,420px);border:0;border-radius:var(--r);padding:18px;color:var(--ink);background:#f8fbff;box-shadow:0 8px 40px #0006}
+dialog::backdrop{background:#0b173088}
+dialog input{font-size:28px;text-align:center}
+#arrive{position:fixed;left:8px;right:8px;top:8px;z-index:9000;background:#fff;color:#0b1730;border:3px solid var(--green);border-radius:var(--r);padding:12px;box-shadow:0 4px 20px #0005;display:none}
+
+/* ===== Mode liquid glass ===== */
+body[data-theme=glass]{--r:28px;--r2:20px;--tile:24px;--pill:30px;--line:rgba(255,255,255,.9);--field:1px solid rgba(255,255,255,.9);
+  --surface:linear-gradient(160deg,rgba(255,255,255,.68),rgba(255,255,255,.38));--shadow:inset 0 1px 1px #fff,0 8px 20px rgba(30,60,110,.13);
+  --green:linear-gradient(180deg,#1fa85a,#0a7c3d);--red:linear-gradient(180deg,#e23741,#bd1928);--blue:linear-gradient(180deg,#1c78f5,#0058e0);
+  --track:#ffffffaa;--bar:#0a6cff;
+  --bg:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20390%201000%22%20preserveAspectRatio%3D%22none%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2212%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M-10%20120L140%20190%20240%2090%20400%20150M60-10L120%20260%2040%20520%20110%20760%2080%201010M-10%20420L180%20380%20300%20470%20400%20440M180%20380L220%20640%20360%20700%20330%201010M-10%20800L220%20860%20400%20790%22/%3E%3C/svg%3E") center/100% 100% fixed,radial-gradient(circle at 8% 6%,#7cc4ff 0,transparent 34%),radial-gradient(circle at 96% 24%,#c7a6ff 0,transparent 36%),radial-gradient(circle at 4% 62%,#7fe3cf 0,transparent 36%),radial-gradient(circle at 92% 88%,#ffb4a2 0,transparent 38%),#dfe9f7}
+body[data-theme=glass] .hero{backdrop-filter:blur(18px) saturate(1.7)}
+body[data-theme=glass] nav{margin:4px 10px calc(8px + env(safe-area-inset-bottom));padding:4px;border-radius:34px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+body[data-theme=glass] nav button{color:#34456a;border-radius:30px;min-height:56px}
+body[data-theme=glass] nav button.on{background:#ffffffe6;color:#0a6cff}
+
+/* ===== Mode plein soleil ===== */
+body[data-theme=sun]{--font:Barlow;--ink:#14181f;--mut:#3f4654;--r:18px;--r2:14px;--tile:14px;--pill:14px;--line:#cdd2da;--field:2px solid #cdd2da;
+  --surface:#fff;--shadow:none;--green:#17804a;--red:#c4313b;--blue:#14181f;--bg:#fff;--track:#ffffff55;--bar:#fff}
+body[data-theme=sun] #zone{margin:-10px -12px 10px;padding:10px 12px 14px;color:#fff;background:#c4313b;border-radius:0 0 26px 26px}
+body[data-theme=sun] #zone .hero{position:relative;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2090%22%20fill%3D%22white%22%20opacity%3D%22.2%22%3E%3Cpath%20d%3D%22M30%202c9%200%2015%207%2016%2015h3v8h-4v12h9v6h5v16h-5v6h-9v15h5v8H10v-8h5V65H6v-6H1V43h5v-6h9V25h-4v-8h3C15%209%2021%202%2030%202z%22/%3E%3C/svg%3E") no-repeat right 4px top 4px/70px;border:0;padding:0;margin:0;color:#fff}
+body[data-theme=sun] .hero .muted{color:#fff}
+body[data-theme=sun] .hero h2{font:700 84px/1 'Barlow Condensed',sans-serif}
+body[data-theme=sun] .hero .addr{font:600 23px/1.2 'Barlow Condensed',sans-serif}
+body[data-theme=sun] .hero a{background:#fff;color:#14181f}
+body[data-theme=sun] #zone select{color:#14181f}
+body[data-theme=sun] #gps,body[data-theme=sun] .round{background:#fff}
+body[data-theme=sun] .btn.big{font-family:'Barlow Condensed',sans-serif;font-size:25px}
+body[data-theme=sun] #ras{background:#fff;border:3px solid #17804a;color:#17804a}
+body[data-theme=sun] nav{border-top:2px solid #e6e9ee;background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+body[data-theme=sun] nav button{color:#5d6472}
+body[data-theme=sun] nav button.on{color:#c4313b;box-shadow:inset 0 4px #c4313b}
+/* ===== Critères / défauts (colonne de droite dépendante) ===== */
+.grid2{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(4,56px);gap:8px;margin:6px 0}
+.grid2.two{grid-template-columns:1.1fr 1fr}
+.grid2 .ano{min-height:0;height:100%;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.grid2 .ano[data-k]{font-size:15px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4px 6px}
+.grid2 .ano.act{outline:3px solid var(--ink);outline-offset:2px}
+.grid2 .ano.press::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.4);transform-origin:left;animation:fill .5s linear forwards}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hint{text-align:center;font-size:13px;margin:0 0 2px}
+/* fiche resserrée : tout tient sur un écran */
+.bar{margin-bottom:0}#gps{min-height:42px}.round{width:42px;height:42px}
+#tourselect{min-height:38px;margin:4px 0;padding:6px 12px;font-size:15px}
+.progress{margin:0 2px 4px}
+.hero{padding:8px 14px 10px}.hero h2{font-size:40px}.hero .addr{font-size:16px}.hero .muted{font-size:13px;line-height:1.35;margin-top:2px}
+.hero a{min-height:40px;margin:6px 0 0;padding:6px}
+body[data-theme=sun] #zone{padding:8px 12px 8px;margin-bottom:4px}
+body[data-theme=sun] .hero h2{font-size:50px}body[data-theme=sun] .hero .addr{font-size:21px}
+.btn.big{min-height:50px;margin:3px 0}
+#ras{margin:2px 0}
+textarea{min-height:46px;margin:2px 0 2px}
+.actions .btn{margin:2px 0}.actions #shot{width:50px;min-width:50px;height:50px}
+#prev{min-height:44px;margin:2px 0}
+/* ===== Intro : une route se trace jusqu'au poteau, puis écusson BVA (ouverture par le lien uniquement) ===== */
+#intro{display:none;position:fixed;inset:0;z-index:99999;transition:opacity .45s;touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(circle at 12% 8%,#7cc4ff 0,transparent 45%),radial-gradient(circle at 92% 92%,#ffb3a0 0,transparent 45%),linear-gradient(160deg,#dbeafe,#ede4ff)}
+#intro.go{display:block}#intro.out{opacity:0;pointer-events:none}
+#intro svg{position:absolute;inset:0;width:100%;height:100%}
+#intro .st{fill:none;stroke:#ffffffcc;stroke-linecap:round;opacity:0}
+#intro .ca{fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.9}
+#intro .rt{fill:none;stroke:#1c78f5;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+#intro .hl{fill:none;stroke:#7f1a22;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#intro .hf{fill:#d93340}
+#intro .pin{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+#intro .rp{fill:none;stroke:#1c78f5;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+#intro .ec{opacity:0;transform-box:fill-box;transform-origin:center}
+#intro .t{font:600 38px Barlow,Inter,system-ui,sans-serif;letter-spacing:2px;fill:#0b1730;stroke:#ffffffb0;stroke-width:7;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;opacity:0}
+#intro .t.y{font:700 100px 'Barlow Condensed',Barlow,Inter,system-ui,sans-serif;letter-spacing:3px;stroke-width:9}
+#intro .s{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);text-align:center;font:600 14px system-ui,sans-serif;color:#0b1730;opacity:0}
+#intro.go .st{animation:sf .6s forwards}
+#intro.go .ca,#intro.go .rt{animation:dl 1.7s .3s cubic-bezier(.45,0,.4,1) forwards}
+#intro.go .pin{animation:pop .5s 1.9s cubic-bezier(.3,1.5,.5,1) forwards}
+#intro.go .rp{animation:rp 1s 2.2s ease-out forwards}
+#intro.go .ec{animation:fo .8s 2.2s ease-out forwards}
+#intro.go .t{animation:up .5s 2.5s ease-out forwards}
+#intro.go .t.y{animation-delay:2.8s}
+#intro.go .s{animation:fi .6s 1s forwards}
+@keyframes sf{to{opacity:1}}
+@keyframes dl{to{stroke-dashoffset:0}}
+@keyframes pop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes rp{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(3)}}
+@keyframes fo{to{opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fi{to{opacity:.7}}
+</style>
+</head>
+<body data-theme="glass">
+<div id="intro" aria-hidden="true">
+  <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+    <g class="st" stroke-width="10"><path d="M-10 120H400M-10 330H400M-10 560H400M-10 770H400M60 -10V860M170 -10V860M290 -10V860"/></g>
+    <g class="st" stroke-width="6"><path d="M-10 230L400 190M-10 450L400 500M110 -10L40 860M230 -10L340 860"/></g>
+    <path class="ca" pathLength="1" d="M330 860V740Q330 700 290 700H72Q32 700 32 660V480Q32 440 72 440H195"/>
+    <path class="rt" pathLength="1" d="M330 860V740Q330 700 290 700H72Q32 700 32 660V480Q32 440 72 440H195"/>
+    <ellipse class="rp" cx="195" cy="440" rx="14" ry="5"/>
+    <g class="pin"><g transform="translate(157.5 348.5) scale(.75)">
+      <path class="hf" d="M30 40Q30 18 50 18Q70 18 70 40V110H30Z"/>
+      <path class="hl" d="M30 40Q30 18 50 18Q70 18 70 40M46 18V11H54V18M30 40V110M70 40V110M27 40H73V48H27ZM24 110H76V122H24ZM30 66H16V86H30M70 66H84V86H70M42 70H58M42 80H58"/>
+    </g></g>
+    <image class="ec" href="data:image/webp;base64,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" x="127" y="88" width="136" height="156"/>
+    <text class="t" id="introreco" x="195" y="522">Reco PEI</text>
+    <text class="t y" id="introyear" x="195" y="608">2026</text>
+  </svg>
+  <div class="s">Touchez pour passer</div>
+</div>
+<script>
+(function(){
+  const el = document.getElementById('intro');
+  let nav = '', seen = false;
+  try { nav = performance.getEntriesByType('navigation')[0].type; } catch {}
+  try { seen = sessionStorage.getItem('intro') === '1'; } catch {}
+  // seulement à l'ouverture par le lien : jamais au retour de veille, au rechargement ou si le téléphone réduit les animations
+  if (nav !== 'navigate' || seen || matchMedia('(prefers-reduced-motion: reduce)').matches){ el.remove(); return; }
+  try { sessionStorage.setItem('intro', '1'); } catch {}
+  const reco = document.getElementById('introreco'), yr = document.getElementById('introyear');
+  yr.textContent = new Date().getFullYear();
+  el.classList.add('go');
+  // l'année a environ la largeur de « Reco PEI » (re-mesuré quand les polices sont chargées)
+  const fit = () => { yr.style.fontSize = '100px'; const a = reco.getComputedTextLength(), b = yr.getComputedTextLength(); if (a && b) yr.style.fontSize = (100 * a / b) + 'px'; };
+  fit(); try { Promise.all([document.fonts.load('600 38px Barlow'), document.fonts.load("700 100px 'Barlow Condensed'")]).then(fit, () => {}); } catch {}
+  const end = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };
+  el.onclick = end; setTimeout(end, 3600);
+})();
+</script>
+<main>
+  <section class="tab on" id="t-carte">
+    <div id="mapwrap">
+      <div id="map"></div>
+      <button class="round themebtn" aria-label="Changer de mode"></button>
+      <div id="draw"><svg><polyline id="trace" fill="rgba(37,99,235,.2)" stroke="#1d4ed8" stroke-width="4"/></svg></div>
+    </div>
+    <div id="panel">
+      <div id="empty">
+        <button class="btn red big" data-act="import">📂 Importer le fichier GeoJSON</button>
+      </div>
+      <div class="row">
+        <select id="commune" aria-label="Commune"></select>
+        <input id="target" type="number" min="1" max="450" value="40" inputmode="numeric" aria-label="Nombre de poteaux" style="max-width:100px">
+      </div>
+      <div class="row">
+        <button class="btn light" id="lasso">✏️ Entourer</button>
+        <button class="btn light" id="locate">📍 Ma position</button>
+      </div>
+      <button class="btn blue" id="optimize">🧭 Optimiser l'itinéraire</button>
+      <div class="muted" id="mapinfo"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-ctrl">
+    <div id="zone">
+      <div class="bar">
+        <div id="gps">Recherche GPS…</div>
+        <button class="round themebtn" aria-label="Changer de mode"></button>
+        <button class="round" id="nearest" aria-label="Poteau le plus proche"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
+        <button class="round" id="ocrbtn" aria-label="Scanner la plaque"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg></button>
+      </div>
+      <select id="tourselect" aria-label="Poteau de la tournée"></select>
+      <div id="head"></div>
+    </div>
+    <div id="ocrout"></div>
+    <div id="sheet"></div>
+    <input type="file" accept="image/*" capture="environment" id="ocrfile" hidden>
+    <input type="file" accept="image/*" capture="environment" id="photofile" hidden>
+  </section>
+
+  <section class="tab" id="t-bilan">
+    <input type="date" id="day" aria-label="Jour du bilan">
+    <button class="btn light" id="onlymod">Afficher : anomalies / modifications uniquement</button>
+    <button class="btn green big" id="xlsx">📊 Exporter Excel (.xlsx)</button>
+    <button class="btn blue big" id="zip">🗂️ Télécharger les photos (.zip)</button>
+    <div class="muted" id="count"></div>
+    <div id="recap"></div>
+  </section>
+
+  <section class="tab" id="t-liste">
+    <input type="search" id="search" placeholder="🔎 id_pei, adresse ou commune">
+    <div id="results"></div>
+    <button class="btn blue" data-act="import">📂 Importer / Mettre à jour le GeoJSON</button>
+    <button class="btn red" id="reset">♻️ Réinitialiser la tournée du jour</button>
+    <button class="btn light themebtn-text">Changer de mode d'affichage</button>
+    <button class="btn light" id="prepocr">⬇️ Préparer le scan hors ligne</button>
+    <input type="file" id="geofile" accept=".geojson,.json,application/geo+json,application/json" hidden>
+  </section>
+</main>
+<nav>
+  <button class="on" data-tab="carte"><svg class="i" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Carte</button>
+  <button data-tab="ctrl"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M9 21V8a3 3 0 0 1 6 0v13M6 11h3M15 11h3M12 3v2"/></svg>Contrôle</button>
+  <button data-tab="bilan"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v17H7zM10 9h4M10 13h4M10 17h2"/></svg>Bilan</button>
+  <button data-tab="liste"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Liste</button>
+</nav>
+<div id="arrive"></div>
+<dialog id="zonedlg">
+  <form method="dialog">
+    <h2 id="zonetitle"></h2>
+    <label for="zonen">Combien de poteaux voulez-vous faire ?</label>
+    <input id="zonen" type="number" min="1" inputmode="numeric" required>
+    <button class="btn blue big" value="go">🧭 Créer la tournée</button>
+    <button class="btn light" value="cancel" formnovalidate>Fermer</button>
+  </form>
+</dialog>
+<dialog id="namedlg">
+  <form method="dialog">
+    <h2>Votre nom ?</h2>
+    <input id="nom" type="text" autocomplete="name" required pattern=".*\S.*">
+    <button class="btn blue big" value="ok">Valider</button>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" crossorigin="anonymous"></script>
+<script>
+'use strict';
+// Colonne de gauche : critères à 3 états ('' non vérifié, 'ok', 'ko')
+const CRIT = [['visibilite','Visibilité'],['accessibilite','Accessibilité'],['manoeuvrabilite','Manœuvrabilité'],['eau','Présence d\'eau']];
+// Défauts proposés à droite, par critère : [clé, libellé, sous-titre, texte Excel] (clés OpenSIS conservées quand elles existent)
+const DEF = {
+  visibilite: [['introuvable','Introuvable'],['nonvisible','Non visible','depuis la voie','Non visible depuis la voie'],['signal','Signalisation','BI uniquement','Signalisation BI uniquement'],['ano_5','Numéro','Erroné ou absent','Numéro erroné ou absent']],
+  accessibilite: [['enceinte','Enceinte fermée'],['ano_3','Obstacle']],
+  manoeuvrabilite: [['ano_8','Grippé'],['tenons','Tenon(s)','cassé(s)','Tenons cassés'],['volant','Volant/Carré','Absent ou détérioré','Volant/Carré absent ou détérioré'],['ano_12','Bouchons','Manquants','Bouchons manquants']],
+  eau: [['filet',"Filet d'eau"],['pasdeau',"Pas d'eau"],['fuite','Fuite']]
+};
+const ANOS = Object.values(DEF).flat().map(d => [d[0], d[1]]);
+const OWNER = {ano_1: 'visibilite'};
+for (const [c, l] of Object.entries(DEF)) for (const d of l) OWNER[d[0]] = c;
+const LABEL = {ano_1: 'Peinture'}; // ano_1 : anciens contrôles
+for (const d of Object.values(DEF).flat()) LABEL[d[0]] = d[3] || d[1];
+let actCrit = null, lastSheet = null;
+const ETAT = {'': 'non vérifié', ok: '✓ conforme', ko: '✗ non conforme'};
+const SUIVANT = {'': 'ok', ok: 'ko', ko: ''};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const frDate = s => /^\d{4}-\d\d-\d\d/.test(s || '') ? s.slice(0,10).split('-').reverse().join('/') : (s || '—');
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let toastTimer;
+function toast(msg, ms = 3000){
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', ms);
+}
+
+/* ---------- IndexedDB ---------- */
+let db;
+function openDB(){
+  return new Promise((ok, ko) => {
+    const r = indexedDB.open('reco-pei', 1);
+    r.onupgradeneeded = () => ['data','controles','photos'].forEach(s => r.result.createObjectStore(s));
+    r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+  });
+}
+function tx(name, mode, fn){
+  return new Promise((ok, ko) => {
+    const t = db.transaction(name, mode); const req = fn(t.objectStore(name));
+    t.oncomplete = () => ok(req && req.result);
+    t.onerror = t.onabort = () => ko(t.error);
+  });
+}
+const dbGet = (s,k) => tx(s,'readonly', o => o.get(k));
+const dbPut = (s,k,v) => tx(s,'readwrite', o => o.put(v,k));
+const dbDel = (s,k) => tx(s,'readwrite', o => o.delete(k));
+const dbAll = s => tx(s,'readonly', o => o.getAll());
+const dbKeys = s => tx(s,'readonly', o => o.getAllKeys());
+
+/* ---------- État ---------- */
+let points = [], byId = new Map(), controls = new Map();
+let tour = store.get('tour', []), selected = store.get('selected', null);
+let draft = store.get('draft', null), pos = null, polygon = null, onlyMod = false;
+const key = (id, day = today()) => day + '|' + id;
+const done = id => controls.has(key(id));
+
+/* ---------- Import GeoJSON ---------- */
+const isRas = v => v == null || ['', 'f', 'false', '0', 'null'].includes(String(v).trim().toLowerCase());
+function coordsOf(f){
+  const p = f.properties || {};
+  let c = f.geometry && f.geometry.coordinates;
+  while (Array.isArray(c) && Array.isArray(c[0])) c = c[0];
+  const valid = a => Array.isArray(a) && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Math.abs(a[0]) <= 180 && Math.abs(a[1]) <= 90 && (a[0] || a[1]);
+  if (valid(c)) return [c[1], c[0]];
+  const alt = [parseFloat(String(p.coordonnees_x).replace(',','.')), parseFloat(String(p.coordonnees_y).replace(',','.'))];
+  return valid(alt) ? [alt[1], alt[0]] : null;
+}
+function parseGeoJSON(json){
+  if (!json || !Array.isArray(json.features)) throw new Error('Ce fichier n\'est pas un GeoJSON (pas de "features").');
+  const out = new Map(); let skipped = 0;
+  for (const f of json.features){
+    const p = f.properties || {}, ll = coordsOf(f), id = String(p.id_pei ?? '').trim();
+    if (!ll || !id || out.has(id)) { skipped++; continue; }
+    out.set(id, {id, lat: ll[0], lon: ll[1], p});
+  }
+  return {list: [...out.values()], skipped};
+}
+function setPoints(list){
+  points = list; byId = new Map(list.map(p => [p.id, p]));
+  tour = tour.filter(id => byId.has(id));
+  const cur = $('commune').value;
+  const communes = [...new Set(list.map(p => p.p.commune).filter(Boolean))].sort();
+  $('commune').innerHTML = '<option value="">Toutes les communes</option>' + communes.map(c => `<option>${esc(c)}</option>`).join('');
+  if (communes.includes(cur)) $('commune').value = cur;
+  $('empty').style.display = list.length ? 'none' : 'block';
+}
+$('geofile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const {list, skipped} = parseGeoJSON(JSON.parse(await file.text()));
+    if (!list.length) throw new Error('Aucun point exploitable (id_pei + coordonnées).');
+    await dbPut('data', 'points', list);
+    setPoints(list); drawMap(true); renderAll();
+    toast(`✅ ${list.length} PEI importés` + (skipped ? `\n⚠️ ${skipped} ignorés (sans id/coordonnées ou doublons)` : ''), 6000);
+  } catch (err) { toast('❌ Import impossible : ' + err.message, 8000); }
+};
+document.querySelectorAll('[data-act=import]').forEach(b => b.onclick = () => $('geofile').click());
+
+/* ---------- Carte ---------- */
+const map = L.map('map', {zoomControl: false}).setView([43.53, 5.24], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, crossOrigin: true, attribution: '© OpenStreetMap · itinéraire OSRM/FOSSGIS · <a href="https://www.openstreetmap.org/fixthemap">Corriger la carte</a>'}).addTo(map);
+const markers = L.layerGroup().addTo(map), route = L.layerGroup().addTo(map), zone = L.layerGroup().addTo(map);
+let me = null;
+
+function filtered(){
+  const c = $('commune').value;
+  return points.filter(p => (!c || p.p.commune === c) && (!polygon || inPolygon(p, polygon)));
+}
+function drawMap(fit){
+  markers.clearLayers(); route.clearLayers();
+  const c = $('commune').value;
+  const step = new Map(tour.map((id,i) => [id, i+1]));
+  const shown = points.filter(p => !c || p.p.commune === c || step.has(p.id));
+  for (const p of shown){
+    const n = step.get(p.id), d = done(p.id);
+    const color = d ? '#6b7280' : n ? '#1d4ed8' : String(p.p.disponibil).toUpperCase() === 'INDISPONIBLE' ? '#dc2626' : '#16a34a';
+    const size = n ? 30 : d ? 24 : 18;
+    L.marker([p.lat, p.lon], {icon: L.divIcon({className: '', iconSize: [size,size], html: `<div class="pin" style="background:${color}">${d ? '✓' : n || ''}</div>`}), zIndexOffset: n ? 500 : 0})
+      .on('click', () => openSheet(p.id)).addTo(markers);
+  }
+  const road = roadRoute();
+  if (road) L.polyline(road.line, {color: '#1d4ed8', weight: 5, opacity: .75}).addTo(route);
+  else if (tour.length){
+    // Pointillés : liaisons directes, faute de tracé routier
+    const line = tour.map(id => ll(byId.get(id)));
+    const start = store.get('start', null); if (start) line.unshift(start);
+    L.polyline(line, {color: '#1d4ed8', weight: 3, opacity: .6, dashArray: '6 8'}).addTo(route);
+  }
+  if (fit && shown.length) map.fitBounds(shown.map(p => [p.lat, p.lon]), {padding: [20,20]});
+  const left = tour.filter(id => !done(id)).length;
+  $('mapinfo').textContent = points.length ? `${filtered().length} PEI dans la sélection` + (tour.length ? ` · tournée : ${left} restant(s) sur ${tour.length} · ` + (road ? `${road.km.toFixed(1)} km par la route, environ ${duree(road.min)} de conduite` : `tracé routier indisponible (${tourKm().toFixed(1)} km à vol d'oiseau)`) : '') : '';
+}
+$('commune').onchange = () => drawMap(true);
+
+/* Lasso au doigt */
+function inPolygon(p, poly){
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++){
+    const a = poly[i], b = poly[j];
+    if ((a.lat > p.lat) !== (b.lat > p.lat) && p.lon < (b.lng - a.lng) * (p.lat - a.lat) / (b.lat - a.lat) + a.lng) inside = !inside;
+  }
+  return inside;
+}
+let stroke = null;
+function setLasso(on){
+  $('draw').style.display = on ? 'block' : 'none';
+  $('trace').setAttribute('points', ''); stroke = null;
+}
+$('lasso').onclick = () => {
+  if (polygon){ polygon = null; zone.clearLayers(); $('lasso').textContent = '✏️ Entourer'; drawMap(); return; }
+  const on = $('draw').style.display !== 'block';
+  setLasso(on); if (on) toast('Entourez le quartier avec le doigt');
+};
+const local = e => { const r = $('draw').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+$('draw').onpointerdown = e => { $('draw').setPointerCapture(e.pointerId); stroke = [local(e)]; };
+$('draw').onpointermove = e => { if (stroke){ stroke.push(local(e)); $('trace').setAttribute('points', stroke.join(' ')); } };
+$('draw').onpointercancel = () => setLasso(false);
+$('draw').onpointerup = () => {
+  const s = stroke; setLasso(false);
+  if (!s || s.length < 5) return;
+  polygon = s.map(pt => map.containerPointToLatLng(pt));
+  L.polygon(polygon, {color: '#1d4ed8', fillOpacity: .08, interactive: false}).addTo(zone);
+  $('lasso').textContent = '❌ Effacer la zone';
+  drawMap();
+  askCount();
+};
+function askCount(){
+  const n = filtered().filter(p => !done(p.id)).length;
+  if (!n) return toast('Aucun poteau à contrôler dans cette zone');
+  $('zonetitle').textContent = `${n} poteau${n > 1 ? 'x' : ''} à contrôler dans la zone`;
+  $('zonen').max = n;
+  $('zonen').value = Math.min(parseInt($('target').value, 10) || 40, n);
+  $('zonedlg').returnValue = '';
+  $('zonedlg').showModal();
+}
+$('zonedlg').onclose = () => {
+  if ($('zonedlg').returnValue !== 'go') return;
+  $('target').value = $('zonen').value;
+  $('optimize').click();
+};
+
+/* ---------- GPS ---------- */
+function onPos(g){
+  pos = [g.coords.latitude, g.coords.longitude];
+  accuracy = g.coords.accuracy;
+  if (!me) me = L.circleMarker(pos, {radius: 9, color: '#fff', weight: 3, fillColor: '#7c3aed', fillOpacity: 1}).addTo(map);
+  else me.setLatLng(pos);
+  checkArrival();
+  showGps();
+}
+
+/* ---------- Ouverture automatique de la fiche à l'arrivée ---------- */
+const RADIUS = 30, MAX_ACCURACY = 35, LEAVE = 60; // mètres
+let accuracy = null, inside = null, photoPending = null;
+const meters = p => dist(pos, ll(p)) * 1000;
+const gpsOk = () => pos && accuracy != null && accuracy <= MAX_ACCURACY;
+function showGps(){
+  const el = $('gps'), p = byId.get(selected);
+  let text, color = '#b45309';
+  if (!pos || accuracy == null) text = '⚠️ GPS indisponible : scannez la plaque ou cherchez dans Liste';
+  else if (!gpsOk()) text = `⚠️ GPS imprécis (±${Math.round(accuracy)} m) : scannez la plaque ou cherchez dans Liste`;
+  else if (p){ const m = Math.round(meters(p)); color = m <= RADIUS ? '#15803d' : '#475569'; text = m <= RADIUS ? `📍 Vous êtes devant le PEI ${p.id} (${m} m)` : `📍 PEI ${p.id} à ${m} m de vous`; }
+  else { color = '#475569'; text = '📍 GPS actif : la fiche s\'ouvrira à l\'arrivée'; }
+  el.textContent = text; el.style.color = color;
+}
+// La fiche affichée contient-elle une saisie non validée ?
+function unsaved(){
+  const p = byId.get(selected);
+  if (!p) return false;
+  if (photoPending === p.id) return true;
+  if (!draft || draft.id !== p.id || !draft.crit) return false;
+  const b = base(p);
+  return [...draft.anos].sort().join() !== b.anos.sort().join() || CRIT.some(([k]) => draft.crit[k] !== b.crit[k]) || draft.obs !== b.obs;
+}
+function busy(){
+  const tab = document.querySelector('nav .on').dataset.tab;
+  return saving || $('optimize').disabled || $('zonedlg').open || $('namedlg').open || $('draw').style.display === 'block'
+    || tab === 'bilan' || tab === 'liste' || $('ocrout').innerHTML !== ''
+    || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+}
+function offer(list, title){
+  const box = $('arrive');
+  box.innerHTML = `<b>${esc(title)}</b>` + list.map(p => `<button class="btn green" data-id="${esc(p.id)}">PEI ${esc(p.id)} · ${esc(p.p.adresse)}</button>`).join('') + '<button class="btn light" data-close>Ignorer</button>';
+  box.style.display = 'block';
+  box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { box.style.display = 'none'; inside = b.dataset.id; openSheet(b.dataset.id); });
+  box.querySelector('[data-close]').onclick = () => box.style.display = 'none';
+  navigator.vibrate?.([100,80,100]);
+}
+function checkArrival(){
+  if (!gpsOk() || !points.length) return;
+  if (inside && (!byId.has(inside) || done(inside) || meters(byId.get(inside)) > LEAVE)){ inside = null; $('arrive').style.display = 'none'; }
+  const near = points.filter(p => !done(p.id)).map(p => ({p, m: meters(p)})).filter(x => x.m <= RADIUS).sort((a,b) => a.m - b.m);
+  if (!near.length) return;
+  const first = near[0].p;
+  if (inside === first.id) return;
+  if (inside && meters(byId.get(inside)) - near[0].m < 10) return; // évite d'alterner entre deux voisins
+  inside = first.id;
+  const close = near.filter(x => x.m - near[0].m < 10).map(x => x.p);
+  if (close.length > 1) return offer(close.slice(0,4), 'Plusieurs poteaux à côté de vous, lequel ?');
+  if (busy() || (selected !== first.id && unsaved())) return offer([first], 'Vous êtes devant un autre poteau');
+  $('arrive').style.display = 'none';
+  openSheet(first.id);
+  navigator.vibrate?.([100,80,100]);
+  toast('📍 Vous êtes devant le PEI ' + first.id);
+}
+function getPos(){
+  return new Promise(ok => {
+    if (!navigator.geolocation) return ok(pos);
+    navigator.geolocation.getCurrentPosition(g => { onPos(g); ok(pos); }, () => ok(pos), {enableHighAccuracy: true, timeout: 10000, maximumAge: 5000});
+  });
+}
+$('locate').onclick = async () => { const p = await getPos(); p ? map.setView(p, 16) : toast('❌ GPS indisponible. Vérifiez l\'autorisation de localisation.'); };
+
+/* ---------- Itinéraire : plus proche voisin + 2-opt ---------- */
+function dist(a, b){
+  const R = 6371, r = Math.PI/180;
+  const h = Math.sin((b[0]-a[0])*r/2)**2 + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+const ll = p => [p.lat, p.lon];
+function optimize(start, cands, n){
+  const pool = cands.slice(), path = []; let cur = start;
+  while (pool.length && path.length < n){
+    let best = 0, bd = Infinity;
+    pool.forEach((p,i) => { const d = dist(cur, ll(p)); if (d < bd){ bd = d; best = i; } });
+    const p = pool.splice(best,1)[0]; path.push(p); cur = ll(p);
+  }
+  // 2-opt sur un chemin ouvert, départ fixe
+  const pts = [start, ...path.map(ll)];
+  let improved = true, guard = 0;
+  while (improved && guard++ < 50){
+    improved = false;
+    for (let i = 1; i < pts.length - 1; i++)
+      for (let k = i + 1; k < pts.length; k++){
+        const before = dist(pts[i-1], pts[i]) + (k+1 < pts.length ? dist(pts[k], pts[k+1]) : 0);
+        const after = dist(pts[i-1], pts[k]) + (k+1 < pts.length ? dist(pts[i], pts[k+1]) : 0);
+        if (after < before - 1e-9){
+          pts.splice(i, k-i+1, ...pts.slice(i, k+1).reverse());
+          path.splice(i-1, k-i+1, ...path.slice(i-1, k).reverse());
+          improved = true;
+        }
+      }
+  }
+  return path;
+}
+function tourKm(){
+  let cur = store.get('start', null), sum = 0;
+  for (const id of tour){ const p = ll(byId.get(id)); if (cur) sum += dist(cur, p); cur = p; }
+  return sum;
+}
+/* ---------- Routage routier : OSRM (serveur gratuit FOSSGIS) ---------- */
+const OSRM = 'https://routing.openstreetmap.de/routed-car';
+const MAX_MATRIX = 100; // départ + 99 PEI par requête
+let lastCall = 0;
+async function osrm(service, coords, query){
+  const wait = lastCall + 1100 - Date.now(); // 1 requête par seconde maximum
+  if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
+  lastCall = Date.now();
+  const path = coords.map(c => `${c[1].toFixed(6)},${c[0].toFixed(6)}`).join(';');
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const res = await fetch(`${OSRM}/${service}/v1/driving/${path}?${query}`, {signal: ctl.signal});
+    const json = await res.json();
+    if (json.code !== 'Ok') throw new Error(json.message || json.code);
+    return json;
+  } finally { clearTimeout(timer); }
+}
+// Ordre des étapes d'après les temps de trajet réels (sens uniques compris)
+function orderByRoad(m, n){
+  const free = new Set(m.map((_, i) => i).slice(1)), order = [0];
+  while (free.size && order.length <= n){
+    const from = order[order.length-1]; let best = null;
+    for (const i of free) if (best === null || m[from][i] < m[from][best]) best = i;
+    order.push(best); free.delete(best);
+  }
+  const cost = o => { let t = 0; for (let i = 1; i < o.length; i++) t += m[o[i-1]][o[i]]; return t; };
+  let cur = order, total = cost(cur), improved = true, guard = 0;
+  const tryOrder = o => { const t = cost(o); if (t < total - .5){ cur = o; total = t; improved = true; } };
+  while (improved && guard++ < 30){
+    improved = false;
+    for (let i = 1; i < cur.length - 1; i++) // 2-opt
+      for (let k = i + 1; k < cur.length; k++)
+        tryOrder([...cur.slice(0,i), ...cur.slice(i,k+1).reverse(), ...cur.slice(k+1)]);
+    for (let len = 1; len <= 3; len++) // déplacement de petits groupes d'étapes
+      for (let i = 1; i + len <= cur.length; i++)
+        for (let j = 1; j <= cur.length - len; j++){
+          if (i === j) continue;
+          const rest = cur.slice(), seg = rest.splice(i, len);
+          rest.splice(j, 0, ...seg); tryOrder(rest);
+        }
+  }
+  return cur;
+}
+async function planByRoad(start, cands, n){
+  // Présélection à vol d'oiseau (plus large que la cible), puis choix selon la route
+  const pool = optimize(start, cands, Math.min(MAX_MATRIX - 1, Math.ceil(n * 1.5)));
+  const {durations} = await osrm('table', [start, ...pool.map(ll)], 'annotations=duration');
+  const m = durations.map(row => row.map(v => v ?? 1e9));
+  return orderByRoad(m, n).slice(1).map(i => pool[i-1]);
+}
+async function traceRoute(start, path){
+  const pts = [start, ...path.map(ll)], line = []; let km = 0, min = 0;
+  for (let i = 0; i < pts.length - 1; i += MAX_MATRIX - 1){
+    const {routes} = await osrm('route', pts.slice(i, i + MAX_MATRIX), 'overview=full&geometries=geojson');
+    km += routes[0].distance / 1000; min += routes[0].duration / 60;
+    for (const [lon, lat] of routes[0].geometry.coordinates) line.push([+lat.toFixed(5), +lon.toFixed(5)]);
+  }
+  return {ids: path.map(p => p.id).join(), line, km, min};
+}
+function roadRoute(){
+  const r = store.get('route', null);
+  return r && tour.length && r.ids === tour.join() ? r : null;
+}
+const duree = min => min < 60 ? `${Math.round(min)} min` : `${Math.floor(min/60)} h ${String(Math.round(min%60) % 60).padStart(2,'0')}`;
+
+$('optimize').onclick = async () => {
+  const n = parseInt($('target').value, 10);
+  if (!(n > 0)) return toast('Indiquez un nombre de poteaux');
+  const cands = filtered().filter(p => !done(p.id));
+  if (!cands.length) return toast('Aucun PEI à contrôler dans la sélection');
+  if (tour.some(id => !done(id)) && !confirm('Remplacer la tournée en cours ?')) return;
+  $('optimize').disabled = true;
+  try { await buildTour(cands, n); }
+  finally { $('optimize').disabled = false; }
+};
+async function buildTour(cands, n){
+  toast('Calcul de l\'itinéraire routier…', 60000);
+  let start = await getPos();
+  const noGps = !start;
+  if (noGps){ const c = map.getCenter(); start = [c.lat, c.lng]; }
+  let path, road = null, problem = '';
+  try {
+    if (n < MAX_MATRIX) path = await planByRoad(start, cands, n);
+    else { path = optimize(start, cands, n); problem = '\n⚠️ Plus de 99 étapes : ordre calculé à vol d\'oiseau'; }
+    road = await traceRoute(start, path);
+  } catch (e) {
+    path = path || optimize(start, cands, n);
+    problem = '\n⚠️ Routage indisponible (réseau ?). ' + (road ? '' : 'Relancez avec du réseau.');
+  }
+  store.set('route', road);
+  tour = path.map(p => p.id); store.set('tour', tour); store.set('start', start);
+  selected = tour[0]; store.set('selected', selected); draft = null; store.set('draft', null);
+  drawMap(); renderAll();
+  map.fitBounds([start, ...path.map(ll)], {padding: [30,30]});
+  toast(`✅ ${path.length} étapes` + problem + (noGps ? '\n⚠️ Sans GPS : départ au centre de la carte' : ''), problem ? 9000 : 5000);
+  askName(); // demandé une fois par tournée
+}
+
+/* ---------- Nom du contrôleur ---------- */
+let nom = store.get('nom', '');
+function askName(){
+  $('nom').value = nom;
+  $('namedlg').returnValue = '';
+  $('namedlg').showModal();
+}
+$('namedlg').onclose = () => {
+  if ($('namedlg').returnValue === 'ok'){ nom = $('nom').value.trim(); store.set('nom', nom); }
+};
+
+/* ---------- Fiche de contrôle ---------- */
+const initialAnos = p => ANOS.map(a => a[0]).filter(k => !isRas(p.p[k]));
+const initialStatus = p => String(p.p.disponibil).toUpperCase() === 'INDISPONIBLE' ? 'INDISPONIBLE' : 'DISPONIBLE';
+const emptyCrit = () => Object.fromEntries(CRIT.map(c => [c[0], '']));
+function base(p){
+  const c = controls.get(key(p.id));
+  return {anos: c ? [...c.anos] : [], crit: {...emptyCrit(), ...(c && c.crit)}, obs: c ? c.obs : ''};
+}
+function getDraft(p){
+  if (draft && draft.id === p.id && draft.day === today() && draft.crit) return draft;
+  return draft = {id: p.id, day: today(), ...base(p)};
+}
+const saveDraft = () => store.set('draft', draft);
+
+// Contrôle d'aujourd'hui juste avant celui affiché (ou le dernier si le poteau affiché n'est pas validé)
+function previousControl(){
+  const list = [...controls.values()].filter(c => c.day === today()).sort((a,b) => a.ts - b.ts);
+  const cur = controls.get(key(selected));
+  return (cur ? list.filter(c => c.ts < cur.ts) : list).pop() || null;
+}
+function goPrevious(){
+  const c = previousControl();
+  if (!c || !byId.has(c.id)) return;
+  if (unsaved() && !confirm('Abandonner la saisie en cours sur ce poteau ?')) return;
+  draft = null; store.set('draft', null); photoPending = null;
+  openSheet(c.id);
+}
+function openSheet(id){
+  selected = id; store.set('selected', id);
+  $('arrive').style.display = 'none';
+  showTab('ctrl'); $('t-ctrl').scrollTop = 0;
+}
+async function nextAfter(id){
+  const i = tour.indexOf(id);
+  if (i >= 0){
+    const next = [...tour.slice(i+1), ...tour.slice(0,i)].find(x => !done(x));
+    if (next) return next;
+    toast('🎉 Tournée terminée !', 5000); return null;
+  }
+  return nearestId(await getPos());
+}
+function nearestId(from){
+  if (!from) return null;
+  let best = null, bd = Infinity;
+  for (const p of points){ if (done(p.id)) continue; const d = dist(from, ll(p)); if (d < bd){ bd = d; best = p.id; } }
+  return best;
+}
+$('nearest').onclick = async () => {
+  toast('Recherche GPS…');
+  const id = nearestId(await getPos());
+  id ? (openSheet(id), toast('📍 PEI ' + id)) : toast(pos ? 'Aucun PEI restant' : '❌ GPS indisponible');
+};
+
+const icon = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+const MARK = {'': icon('<circle cx="12" cy="12" r="8" stroke-dasharray="3 4"/>'), ok: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), ko: icon('<path d="M6 6l12 12M18 6L6 18"/>')};
+const GO = icon('<path d="M21 3L3 10.5l8 2.5 2.5 8z"/>'), CAM = icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
+const critHTML = (l, v) => `${MARK[v]}<span><b>${esc(l)}</b><small>${ETAT[v].replace(/^[✓✗] /, '')}</small></span>`;
+
+/* ---------- Modes d'affichage ---------- */
+function setTheme(t){
+  document.body.dataset.theme = t; store.set('theme', t);
+  document.querySelector('meta[name=theme-color]').content = t === 'sun' ? '#c4313b' : '#7cc4ff';
+  const mark = t === 'sun' ? icon('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>')
+    : icon('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>');
+  document.querySelectorAll('.themebtn').forEach(b => b.innerHTML = mark);
+}
+const toggleTheme = () => setTheme(document.body.dataset.theme === 'sun' ? 'glass' : 'sun');
+document.querySelectorAll('.themebtn, .themebtn-text').forEach(b => b.onclick = toggleTheme);
+setTheme(store.get('theme', 'glass') === 'sun' ? 'sun' : 'glass');
+
+function renderTourSelect(){
+  $('tourselect').innerHTML = '<option value="">— Choisir dans la tournée —</option>' + tour.map((id,i) =>
+    `<option value="${esc(id)}" ${id === selected ? 'selected' : ''}>${done(id) ? '✓ ' : ''}${i+1}. ${esc(id)} · ${esc(byId.get(id).p.adresse)}</option>`).join('');
+}
+$('tourselect').onchange = e => e.target.value && openSheet(e.target.value);
+
+function paintGrid(d){
+  const init = initialAnos(byId.get(d.id));
+  const reds = CRIT.filter(([k]) => d.crit[k] === 'ko').map(([k]) => k);
+  if (!reds.includes(actCrit)) actCrit = reds[0] || null;
+  const hint = document.querySelector('#sheet .hint'); if (hint) hint.style.visibility = reds.length ? 'visible' : 'hidden';
+  const cnt = k => DEF[k].filter(x => d.anos.includes(x[0])).length;
+  const L = CRIT.map(([k, l], i) => {
+    const v = d.crit[k], n = cnt(k), known = DEF[k].some(x => init.includes(x[0]));
+    const sub = v === 'ko' && n ? n + (n > 1 ? ' défauts' : ' défaut') : v === '' && known ? 'signalé avant' : ETAT[v].replace(/^[✓✗] /, '');
+    return `<button class="ano ${v} ${k === actCrit ? 'act' : ''}" data-c="${k}" style="grid-column:1;grid-row:${i+1}">${MARK[v]}<span><b>${esc(l)}</b><small>${esc(sub)}</small></span></button>`;
+  }).join('');
+  const R = actCrit ? DEF[actCrit].map(([k, l, sub], i) => `<button class="ano ${d.anos.includes(k) ? 'on' : ''}" data-k="${k}" aria-pressed="${d.anos.includes(k)}" style="grid-column:2;grid-row:${i+1}">${esc(l)}${sub ? '<small>' + esc(sub) + '</small>' : ''}${init.includes(k) ? '<small>déjà signalé</small>' : ''}</button>`).join('') : '';
+  $('gridwrap').innerHTML = `<div class="grid2 ${actCrit ? 'two' : 'one'}">${L}${R}</div>`;
+  $('gridwrap').querySelectorAll('[data-c]').forEach(b => {
+    const k = b.dataset.c; let timer = null, long = false;
+    const stop = () => { clearTimeout(timer); b.classList.remove('press'); };
+    b.oncontextmenu = e => e.preventDefault();
+    b.onpointerdown = () => {
+      long = false; if (d.crit[k] !== 'ko') return;
+      b.classList.add('press');
+      timer = setTimeout(() => {
+        long = true; navigator.vibrate?.(40);
+        const has = DEF[k].some(x => d.anos.includes(x[0]));
+        if (has && !confirm('Effacer les défauts de ce critère ?')) return paintGrid(d);
+        d.anos = d.anos.filter(x => !DEF[k].some(y => y[0] === x)); d.crit[k] = '';
+        paintGrid(d); saveDraft();
+      }, 500);
+    };
+    b.onpointerup = stop; b.onpointerleave = stop; b.onpointercancel = stop;
+    b.onclick = () => {
+      if (long){ long = false; return; }
+      if (d.crit[k] === '') d.crit[k] = 'ok';
+      else if (d.crit[k] === 'ok'){ d.crit[k] = 'ko'; actCrit = k; }
+      else actCrit = k; // déjà rouge : on rouvre seulement ses défauts
+      paintGrid(d); saveDraft();
+    };
+  });
+  $('gridwrap').querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    d.anos = d.anos.includes(k) ? d.anos.filter(x => x !== k) : [...d.anos, k];
+    if (k === 'introuvable' && d.anos.includes(k)) for (const c of ['accessibilite','manoeuvrabilite','eau']) d.crit[c] = 'ko';
+    paintGrid(d); saveDraft();
+  });
+}
+async function renderSheet(){
+  renderTourSelect();
+  showGps();
+  const p = byId.get(selected);
+  if (!p){ $('head').innerHTML = ''; $('sheet').innerHTML = '<div class="card">Choisissez un poteau (GPS, scan, tournée ou onglet Liste).</div>'; return; }
+  const d = getDraft(p), q = p.p, step = tour.indexOf(p.id);
+  if (lastSheet !== p.id){ lastSheet = p.id; actCrit = null; }
+  const photo = await dbGet('photos', key(p.id));
+  if (selected !== p.id) return;
+  $('head').innerHTML = `
+  ${step >= 0 ? `<div class="progress"><span>Poteau ${step+1} sur ${tour.length}</span><span class="track"><i style="width:${(step+1)/tour.length*100}%"></i></span></div>` : ''}
+  <div class="card hero">
+    <div class="top"><h2>${esc(p.id)} ${done(p.id) ? '✅' : ''}</h2><span class="badge ${initialStatus(p) === 'DISPONIBLE' ? 'g' : 'r'}">Avant : ${initialStatus(p).toLowerCase()}</span></div>
+    <div class="addr">${esc(q.adresse)}, ${esc(q.commune)}</div>
+    <div class="muted">${esc([q.type, q.propriete, q.complt_adr].filter(Boolean).join(', '))}<br>Planche ${esc(q.planche || '—')}, carreau ${esc(q.carreau_ur || '—')} · reco ${esc(frDate(q.reco_date))}</div>
+    ${q.motif_indispo ? `<div class="warn bad">⛔ ${esc(q.motif_indispo)}</div>` : ''}
+    ${q.motif ? `<div class="muted">Motif : ${esc(q.motif)}</div>` : ''}
+    ${q.obs_verif ? `<div class="muted">Obs. vérif. : ${esc(q.obs_verif)}</div>` : ''}
+    <a class="btn blue" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}">${GO}Y aller</a>
+  </div>`;
+  $('sheet').innerHTML = `
+  <button class="btn green big" id="ras">✓ Tout conforme</button>
+  <div id="gridwrap"></div>
+  <div class="muted hint">Appui long : réinitialiser critère</div>
+  <textarea id="obs" placeholder="Observation">${esc(d.obs)}</textarea>
+  ${previousControl() ? `<button class="btn" id="prev">← Poteau précédent (${esc(previousControl().id)})</button>` : ''}
+  <div class="actions">
+    <button class="btn" id="shot" aria-label="${photo ? 'Reprendre la photo' : 'Prendre une photo'}">${CAM}${photo ? '✓' : ''}</button>
+    <button class="btn blue big" id="save">Valider et suivant</button>
+  </div>
+  <div id="preview"></div>`;
+  if (photo){
+    const img = new Image(); img.className = 'preview'; img.alt = 'Photo du PEI';
+    img.src = URL.createObjectURL(photo); img.onload = () => URL.revokeObjectURL(img.src);
+    $('preview').append(img);
+  }
+  paintGrid(d);
+  $('obs').oninput = e => { d.obs = e.target.value; saveDraft(); };
+  $('shot').onclick = () => { saveDraft(); $('photofile').dataset.id = p.id; store.set('photoFor', p.id); $('photofile').click(); };
+  $('save').onclick = () => validate(p, d);
+  if ($('prev')) $('prev').onclick = goPrevious;
+  $('ras').onclick = () => {
+    if (d.anos.length && !confirm('Effacer les défauts cochés ?')) return;
+    d.anos = []; actCrit = null; for (const [k] of CRIT) d.crit[k] = 'ok';
+    saveDraft(); renderSheet(); // on reste sur la fiche : « Valider et suivant » enregistre
+  };
+}
+
+let saving = false;
+async function validate(p, d){
+  if (!nom) return askName();
+  if (saving) return; saving = true;
+  try {
+    const rec = {id: p.id, day: today(), ts: controls.get(key(p.id))?.ts ?? Date.now(), nom, anos: [...d.anos], crit: {...d.crit}, obs: d.obs.trim(),
+      anosInit: initialAnos(p), commune: p.p.commune || '', adresse: p.p.adresse || ''};
+    await dbPut('controles', key(p.id), rec);
+    controls.set(key(p.id), rec);
+    photoPending = null;
+    draft = null; store.set('draft', null);
+    navigator.vibrate?.(80);
+    toast(`✅ PEI ${p.id} enregistré`);
+    const next = await nextAfter(p.id);
+    if (next){ selected = next; store.set('selected', next); }
+    drawMap(); renderAll(); $('t-ctrl').scrollTop = 0;
+  } catch (e) { toast('❌ Enregistrement impossible : ' + (e?.message || e), 8000); }
+  finally { saving = false; }
+}
+
+/* ---------- Photos ---------- */
+async function toCanvas(file, max){
+  const bmp = await createImageBitmap(file, {imageOrientation: 'from-image'});
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+  return c;
+}
+$('photofile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  const id = $('photofile').dataset.id || store.get('photoFor', null);
+  if (!file || !id) return;
+  try {
+    const c = await toCanvas(file, 1600);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .75));
+    await dbPut('photos', key(id), blob);
+    if (!done(id)) photoPending = id;
+    toast(`📷 ${id}.jpg enregistrée (${Math.round(blob.size/1024)} Ko)`);
+    renderSheet();
+  } catch (err) { toast('❌ Photo non enregistrée : ' + err.message, 8000); }
+};
+
+/* ---------- OCR ---------- */
+let workerPromise = null;
+function getWorker(){
+  if (!workerPromise) workerPromise = (async () => {
+    // Avec le service worker, les fichiers OCR passent par ./ocr/ pour être gardés hors ligne
+    const opts = navigator.serviceWorker?.controller ? {
+      workerPath: new URL('ocr/worker.min.js', location.href).href,
+      corePath: new URL('ocr/core', location.href).href,
+      langPath: new URL('ocr/lang', location.href).href,
+      workerBlobURL: false, cacheMethod: 'none'
+    } : {};
+    const w = await Tesseract.createWorker('eng', 1, opts);
+    await w.setParameters({tessedit_char_whitelist: '0123456789 -_', tessedit_pageseg_mode: '11'});
+    return w;
+  })().catch(e => { workerPromise = null; throw e; });
+  return workerPromise;
+}
+$('prepocr').onclick = async () => {
+  toast('Téléchargement du module de lecture…', 20000);
+  try { await getWorker(); toast('✅ Module de scan chargé'); }
+  catch { toast('❌ Échec : une connexion est nécessaire la première fois', 6000); }
+};
+function matchIds(text){
+  const tokens = (text.match(/\d+/g) || []).filter(t => t.length >= 2);
+  const scored = [];
+  for (const p of points){
+    const digits = (p.id.match(/\d+/g) || []).pop() || '';
+    let s = 0;
+    for (const t of tokens){
+      if (t === p.id || t === digits) s = Math.max(s, 100 + t.length);
+      else if (digits && Number(t) === Number(digits)) s = Math.max(s, 90);
+      else if (t.length >= 3 && digits.endsWith(t)) s = Math.max(s, 50 + t.length);
+    }
+    if (s) scored.push({p, s, d: pos ? dist(pos, ll(p)) : 0});
+  }
+  return scored.sort((a,b) => b.s - a.s || a.d - b.d).slice(0,5).map(x => x.p);
+}
+$('ocrbtn').onclick = () => $('ocrfile').click();
+$('ocrfile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const out = $('ocrout');
+  out.innerHTML = '<div class="card">🔍 Lecture de la plaque…</div>';
+  try {
+    const c = await toCanvas(file, 1200);
+    const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.6)'; g.drawImage(c, 0, 0);
+    const [{data}] = await Promise.all([getWorker().then(w => w.recognize(c)), getPos()]);
+    const found = matchIds(data.text);
+    out.innerHTML = `<div class="card"><b>${found.length ? 'Touchez le bon poteau :' : 'Aucun numéro reconnu. Cadrez la plaque de près.'}</b>
+      <div class="muted">Lu : ${esc(data.text.trim() || 'rien')}</div>
+      ${found.map(p => `<button class="item" data-id="${esc(p.id)}"><b>${esc(p.id)}</b> · ${esc(p.p.adresse)} · ${esc(p.p.commune)}</button>`).join('')}
+      <button class="btn light" data-close>Fermer</button></div>`;
+    out.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { out.innerHTML = ''; openSheet(b.dataset.id); });
+    out.querySelector('[data-close]').onclick = () => out.innerHTML = '';
+  } catch (err) {
+    out.innerHTML = '';
+    toast('❌ Scan impossible (module non chargé hors ligne ?). Utilisez la liste.', 7000);
+  }
+};
+
+/* ---------- Bilan & export ---------- */
+$('day').value = today();
+$('day').onchange = renderBilan;
+const dayControls = () => [...controls.values()].filter(c => c.day === $('day').value).sort((a,b) => a.ts - b.ts);
+const rightAnos = c => c.anos.filter(k => LABEL[k]);
+const levees = c => c.anosInit.filter(k => LABEL[k] && !c.anos.includes(k) && c.crit?.[OWNER[k]] === 'ok');
+const isMod = c => rightAnos(c).length > 0 || !!c.obs || levees(c).length > 0 || CRIT.some(([k]) => c.crit?.[k] === 'ko');
+function renderBilan(){
+  const all = dayControls(), mods = all.filter(isMod), list = onlyMod ? mods : all;
+  $('count').textContent = `${all.length} contrôlé(s), dont ${mods.length} avec anomalie ou modification`;
+  $('recap').innerHTML = list.map(c => `<button class="item" data-id="${esc(c.id)}"><b>${esc(c.id)}</b> · ${esc(c.adresse)} · ${esc(c.commune)}<br>
+      <span class="muted">${esc(c.nom || '')}</span><br>
+      ${CRIT.filter(([k]) => c.crit?.[k]).map(([k,l]) => `<span class="badge ${c.crit[k] === 'ok' ? 'g' : 'r'}">${l}</span>`).join('')}
+      ${rightAnos(c).map(k => `<span class="badge r">${LABEL[k]}</span>`).join('')}
+      ${levees(c).map(k => `<span class="badge g">levé : ${LABEL[k]}</span>`).join('')}
+      ${c.obs ? `<br>📝 ${esc(c.obs)}` : ''}</button>`).join('') || '<div class="card">Rien à afficher pour ce jour.</div>';
+  // La fiche ne permet de corriger que les contrôles du jour
+  $('recap').querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+    if ($('day').value !== today()) return toast('Jour passé : consultation et export uniquement');
+    if (byId.has(b.dataset.id)) openSheet(b.dataset.id);
+  });
+}
+$('onlymod').onclick = () => {
+  onlyMod = !onlyMod;
+  $('onlymod').textContent = onlyMod ? 'Afficher : tous les contrôles' : 'Afficher : anomalies / modifications uniquement';
+  renderBilan();
+};
+function download(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+$('xlsx').onclick = () => {
+  const list = dayControls();
+  if (!list.length) return toast('Aucun contrôle ce jour-là');
+  const head = ['id_pei','Commune','Adresse','Date','Contrôleur', ...CRIT.map(c => c[1]), 'Observations'];
+  const rows = list.map(c => [c.id, c.commune, c.adresse, frDate(c.day), c.nom || '',
+    ...CRIT.map(([k]) => ({ok: 'OK', ko: 'Défaut'})[c.crit?.[k]] || ''),
+    [rightAnos(c).map(k => LABEL[k]).join(', '), c.obs].filter(Boolean).join('. ')]);
+  const ws = XLSX.utils.aoa_to_sheet([head, ...rows]);
+  const border = {style: 'thin', color: {rgb: 'BBBBBB'}};
+  for (const ref of Object.keys(ws).filter(k => k[0] !== '!')){
+    const cell = ws[ref], {r} = XLSX.utils.decode_cell(ref);
+    cell.s = {alignment: {vertical: 'center', wrapText: true}, border: {top: border, bottom: border, left: border, right: border}};
+    if (r === 0){ cell.s.font = {bold: true}; cell.s.fill = {fgColor: {rgb: 'F1F5F9'}}; }
+    else if (cell.v === 'OK'){ cell.s.fill = {fgColor: {rgb: 'C6EFCE'}}; cell.s.font = {color: {rgb: '006100'}}; }
+    else if (cell.v === 'Défaut'){ cell.s.fill = {fgColor: {rgb: 'FFC7CE'}}; cell.s.font = {color: {rgb: '9C0006'}}; }
+  }
+  ws['!cols'] = [12,20,36,12,18,13,15,17,17,45].map(wch => ({wch}));
+  ws['!autofilter'] = {ref: ws['!ref']};
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Reco PEI');
+  XLSX.writeFile(wb, `reco_PEI_${$('day').value}.xlsx`);
+};
+$('zip').onclick = async () => {
+  const prefix = $('day').value + '|';
+  const keys = (await dbKeys('photos')).filter(k => k.startsWith(prefix));
+  if (!keys.length) return toast('Aucune photo ce jour-là');
+  toast('Préparation du ZIP…', 15000);
+  const zip = new JSZip();
+  for (const k of keys) zip.file(k.slice(prefix.length).replace(/[\\/:*?"<>|]/g, '_') + '.jpg', await dbGet('photos', k));
+  download(await zip.generateAsync({type: 'blob'}), `photos_PEI_${$('day').value}.zip`);
+  toast(`✅ ${keys.length} photo(s) dans le ZIP`);
+};
+
+/* ---------- Liste ---------- */
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function renderList(){
+  const words = norm($('search').value).split(/\s+/).filter(Boolean);
+  const found = points.filter(p => { const h = norm(`${p.id} ${p.p.adresse} ${p.p.complt_adr} ${p.p.commune}`); return words.every(w => h.includes(w)); });
+  $('results').innerHTML = `<div class="muted">${found.length} PEI${found.length > 50 ? ' (50 affichés, précisez la recherche)' : ''}</div>` +
+    found.slice(0,50).map(p => `<button class="item" data-id="${esc(p.id)}">${done(p.id) ? '✅ ' : ''}<b>${esc(p.id)}</b> · ${esc(p.p.adresse)}<br><span class="muted">${esc(p.p.commune)}</span></button>`).join('');
+  $('results').querySelectorAll('[data-id]').forEach(b => b.onclick = () => openSheet(b.dataset.id));
+}
+$('search').oninput = renderList;
+$('reset').onclick = async () => {
+  if (!confirm('Effacer la tournée en cours (itinéraire et zone) ?')) return;
+  tour = []; store.set('tour', tour); store.set('start', null); store.set('route', null);
+  polygon = null; zone.clearLayers(); $('lasso').textContent = '✏️ Entourer';
+  selected = null; store.set('selected', null); draft = null; store.set('draft', null);
+  if (confirm('Supprimer AUSSI les contrôles et les photos d\'aujourd\'hui ?\n\nOK = suppression définitive\nAnnuler = les conserver')){
+    for (const k of await dbKeys('controles')) if (k.startsWith(today())) { await dbDel('controles', k); controls.delete(k); }
+    for (const k of await dbKeys('photos')) if (k.startsWith(today())) await dbDel('photos', k);
+  }
+  drawMap(); renderAll(); toast('Tournée réinitialisée');
+};
+
+/* ---------- Navigation ---------- */
+function renderAll(){
+  const t = document.querySelector('nav .on').dataset.tab;
+  if (t === 'ctrl') renderSheet();
+  if (t === 'bilan') renderBilan();
+  if (t === 'liste') renderList();
+}
+function showTab(name){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + name));
+  if (name === 'carte') setTimeout(() => { map.invalidateSize(); drawMap(); }, 0);
+  if (name === 'ctrl' && !selected && points.length) getPos().then(p => { const id = nearestId(p); if (id && !selected) openSheet(id); });
+  renderAll();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ---------- PWA ---------- */
+function setupPWA(){
+  const icon = size => {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d'); g.fillStyle = '#b91c1c'; g.fillRect(0,0,size,size);
+    g.fillStyle = '#fff'; g.font = `bold ${size*.34}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('PEI', size/2, size/2);
+    return {src: c.toDataURL('image/png'), sizes: `${size}x${size}`, type: 'image/png'};
+  };
+  const url = location.href.split(/[?#]/)[0];
+  $('manifest').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({
+    name: 'Reco PEI BVA', short_name: 'Reco PEI', start_url: url, scope: new URL('./', url).href,
+    display: 'standalone', background_color: '#f1f5f9', theme_color: '#b91c1c', icons: [icon(192), icon(512)]}));
+  if ('serviceWorker' in navigator && location.protocol !== 'file:')
+    navigator.serviceWorker.register('sw.js').catch(() => toast('⚠️ Mode hors ligne non activé (sw.js absent ?)', 6000));
+  navigator.storage?.persist?.();
+}
+
+(async function init(){
+  setupPWA();
+  try {
+    db = await openDB();
+    for (const c of await dbAll('controles')) controls.set(key(c.id, c.day), c);
+    setPoints(await dbGet('data', 'points') || []);
+    drawMap(true);
+    // Android peut recharger la page au retour de l'appareil photo : on revient sur la fiche
+    if (sessionStorage.getItem('tab') === 'ctrl') showTab('ctrl');
+  } catch (e) { toast('❌ Stockage indisponible : ' + (e?.message || e), 10000); }
+  if (navigator.geolocation) navigator.geolocation.watchPosition(onPos, () => { accuracy = null; showGps(); }, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000});
+  keepAwake();
+})();
+// Écran maintenu allumé : le GPS d'une page web s'arrête quand l'écran s'éteint
+function keepAwake(){ navigator.wakeLock?.request('screen').catch(() => {}); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ keepAwake(); getPos(); } });
+addEventListener('pagehide', () => { try { sessionStorage.setItem('tab', document.querySelector('nav .on').dataset.tab); } catch {} });
+document.addEventListener('visibilitychange', () => { try { sessionStorage.setItem('tab', document.querySelector('nav .on').dataset.tab); } catch {} });
+</script>
+</body>
+</html>
