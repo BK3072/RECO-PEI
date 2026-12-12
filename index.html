@@ -1088,6 +1088,24 @@ function setupPWA(){
   navigator.storage?.persist?.();
 }
 
+
+/* ---------- Lien personnel : #t=<données compressées> (la partie après # n'est jamais envoyée à un serveur) ---------- */
+async function importLink(){
+  const m = /^#t=([A-Za-z0-9_-]+)$/.exec(location.hash); if (!m) return;
+  try {
+    const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/'), bin = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const txt = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    const d = JSON.parse(txt), {list, skipped} = parseGeoJSON(d.g);
+    if (!list.length) throw new Error('aucun poteau dans ce lien');
+    await dbPut('data', 'points', list);
+    setPoints(list); drawMap(true); renderAll();
+    if (d.n){ nom = String(d.n).trim(); store.set('nom', nom); }
+    toast(`✅ Tournée chargée : ${list.length} PEI` + (nom ? `\n👤 ${nom}` : '') + (skipped ? `\n⚠️ ${skipped} ignorés` : ''), 6000);
+  } catch (err) { toast('❌ Lien illisible ou incomplet : ' + (err.message || err), 9000); }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
 (async function init(){
   setupPWA();
   try {
@@ -1095,6 +1113,7 @@ function setupPWA(){
     for (const c of await dbAll('controles')) controls.set(key(c.id, c.day), c);
     setPoints(await dbGet('data', 'points') || []);
     drawMap(true);
+    await importLink();
     // Android peut recharger la page au retour de l'appareil photo : on revient sur la fiche
     if (sessionStorage.getItem('tab') === 'ctrl') showTab('ctrl');
   } catch (e) { toast('❌ Stockage indisponible : ' + (e?.message || e), 10000); }
