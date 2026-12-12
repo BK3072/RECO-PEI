@@ -145,7 +145,7 @@ textarea{min-height:46px;margin:2px 0 2px}
 #intro .ec{opacity:0;transform-box:fill-box;transform-origin:center}
 #intro .t{font:600 38px Barlow,Inter,system-ui,sans-serif;letter-spacing:2px;fill:#0b1730;stroke:#ffffffb0;stroke-width:7;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;opacity:0}
 #intro .t.y{font:700 100px 'Barlow Condensed',Barlow,Inter,system-ui,sans-serif;letter-spacing:3px;stroke-width:9}
-#intro .s{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);text-align:center;font:600 14px system-ui,sans-serif;color:#0b1730;opacity:0}
+#intro .s{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);text-align:center;font:600 17px Inter,system-ui,sans-serif;letter-spacing:.3px;color:#0b1730;opacity:0;text-shadow:0 0 8px #fff,0 0 3px #fff}
 #intro.go .st{animation:sf .6s forwards}
 #intro.go .ca,#intro.go .rt{animation:dl 1.7s .3s cubic-bezier(.45,0,.4,1) forwards}
 #intro.go .pin{animation:pop .5s 1.9s cubic-bezier(.3,1.5,.5,1) forwards}
@@ -153,14 +153,15 @@ textarea{min-height:46px;margin:2px 0 2px}
 #intro.go .ec{animation:fo .8s 2.2s ease-out forwards}
 #intro.go .t{animation:up .5s 2.5s ease-out forwards}
 #intro.go .t.y{animation-delay:2.8s}
-#intro.go .s{animation:fi .6s 1s forwards}
+#intro.go .s{animation:fi .6s 3.4s forwards,pl 1.8s 4s ease-in-out infinite}
 @keyframes sf{to{opacity:1}}
 @keyframes dl{to{stroke-dashoffset:0}}
 @keyframes pop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
 @keyframes rp{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(3)}}
 @keyframes fo{to{opacity:1}}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes fi{to{opacity:.7}}
+@keyframes fi{to{opacity:.95}}
+@keyframes pl{0%,100%{opacity:.95}50%{opacity:.4}}
 </style>
 </head>
 <body data-theme="glass">
@@ -179,7 +180,7 @@ textarea{min-height:46px;margin:2px 0 2px}
     <text class="t" id="introreco" x="195" y="522">Reco PEI</text>
     <text class="t y" id="introyear" x="195" y="608">2026</text>
   </svg>
-  <div class="s">Touchez pour passer</div>
+  <div class="s">Touchez pour démarrer</div>
 </div>
 <script>
 (function(){
@@ -188,7 +189,8 @@ textarea{min-height:46px;margin:2px 0 2px}
   try { nav = performance.getEntriesByType('navigation')[0].type; } catch {}
   try { seen = sessionStorage.getItem('intro') === '1'; } catch {}
   // seulement à l'ouverture par le lien : jamais au retour de veille, au rechargement ou si le téléphone réduit les animations
-  if (nav !== 'navigate' || seen || matchMedia('(prefers-reduced-motion: reduce)').matches){ el.remove(); return; }
+  let fin; window.introDone = new Promise(r => fin = r);
+  if (nav !== 'navigate' || seen || matchMedia('(prefers-reduced-motion: reduce)').matches){ el.remove(); fin(); return; }
   try { sessionStorage.setItem('intro', '1'); } catch {}
   const reco = document.getElementById('introreco'), yr = document.getElementById('introyear');
   yr.textContent = new Date().getFullYear();
@@ -196,8 +198,8 @@ textarea{min-height:46px;margin:2px 0 2px}
   // l'année a environ la largeur de « Reco PEI » (re-mesuré quand les polices sont chargées)
   const fit = () => { yr.style.fontSize = '100px'; const a = reco.getComputedTextLength(), b = yr.getComputedTextLength(); if (a && b) yr.style.fontSize = (100 * a / b) + 'px'; };
   fit(); try { Promise.all([document.fonts.load('600 38px Barlow'), document.fonts.load("700 100px 'Barlow Condensed'")]).then(fit, () => {}); } catch {}
-  const end = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };
-  el.onclick = end; setTimeout(end, 3600);
+  // l'image finale reste affichée jusqu'à un appui
+  el.onclick = () => { el.onclick = null; el.classList.add('out'); fin(); setTimeout(() => el.remove(), 500); };
 })();
 </script>
 <main>
@@ -1101,6 +1103,7 @@ async function importLink(){
     await dbPut('data', 'points', list);
     setPoints(list); drawMap(true); renderAll();
     if (d.n){ nom = String(d.n).trim(); store.set('nom', nom); }
+    await window.introDone;
     toast(`✅ Tournée chargée : ${list.length} PEI` + (nom ? `\n👤 ${nom}` : '') + (skipped ? `\n⚠️ ${skipped} ignorés` : ''), 6000);
   } catch (err) { toast('❌ Lien illisible ou incomplet : ' + (err.message || err), 9000); }
   history.replaceState(null, '', location.pathname + location.search);
