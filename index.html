@@ -1093,8 +1093,9 @@ function setupPWA(){
 
 /* ---------- Lien personnel : #t=<données compressées> (la partie après # n'est jamais envoyée à un serveur) ---------- */
 async function importLink(){
-  const m = /^#t=([A-Za-z0-9_-]+)$/.exec(location.hash); if (!m) return;
+  if (!/^#t=/.test(location.hash)) return;
   try {
+    const m = /^#t=([A-Za-z0-9_-]+)/.exec(location.hash); if (!m) throw new Error('lien coupé ou modifié par la messagerie');
     const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/'), bin = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
     const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
     const txt = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
