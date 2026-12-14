@@ -1,5 +1,5 @@
 // Service worker Reco PEI : à placer dans le même dossier que index.html
-const APP = 'pei-app-v1.4', TILES = 'pei-tuiles-v1', MAX_TILES = 2000;
+const APP = 'pei-app-v1.6', TILES = 'pei-tuiles-v1', MAX_TILES = 2000;
 const ASSETS = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
