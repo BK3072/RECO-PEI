@@ -72,7 +72,7 @@ textarea{min-height:74px}
 /* couleurs identiques dans les deux colonnes */
 .ano.ok{background:var(--green);border-color:transparent;color:#fff}
 .ano.ko,.ano.on{background:var(--red);border-color:transparent;color:#fff}
-.actions{display:flex;gap:8px;align-items:center}
+.actions{display:flex;gap:8px;align-items:center;position:sticky;bottom:0;z-index:5;margin:6px -12px 0;padding:6px 12px;background:var(--surface);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
 .actions #shot{width:68px;min-width:68px;height:68px;padding:0}
 .actions #save{flex:1}
 .item{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r2);padding:12px 14px;margin-bottom:8px;min-height:58px;font-size:15px;box-shadow:var(--shadow)}
@@ -278,6 +278,7 @@ textarea{min-height:46px;margin:2px 0 2px}
     <input type="search" id="search" placeholder="🔎 id_pei, adresse ou commune">
     <div id="results"></div>
     <button class="btn blue" data-act="import">📂 Importer / Mettre à jour le GeoJSON</button>
+    <button class="btn light" id="clearpts">🗑️ Vider tous les PEI importés</button>
     <button class="btn red" id="reset">♻️ Réinitialiser la tournée du jour</button>
     <button class="btn light themebtn-text">Changer de mode d'affichage</button>
     <button class="btn light" id="prepocr">⬇️ Préparer le scan hors ligne</button>
@@ -1225,6 +1226,15 @@ function renderList(){
   $('results').querySelectorAll('[data-id]').forEach(b => b.onclick = () => openSheet(b.dataset.id));
 }
 $('search').oninput = renderList;
+$('clearpts').onclick = async () => {
+  if (!confirm('Retirer tous les PEI importés et la tournée en cours ?\n\nLes contrôles déjà saisis sont conservés.')) return;
+  await dbPut('data', 'points', []);
+  tour = []; store.set('tour', tour); store.set('start', null); store.set('route', null); store.set('selected', null); store.set('draft', null);
+  selected = null; draft = null; polygon = null; zone.clearLayers(); $('lasso').textContent = '✏️ Entourer';
+  store.set('set', ''); store.set('parts', []);
+  setPoints([]); drawMap(); renderAll();
+  toast('PEI retirés : importez un GeoJSON ou ouvrez un lien personnel');
+};
 $('reset').onclick = async () => {
   if (!confirm('Effacer la tournée en cours (itinéraire et zone) ?')) return;
   tour = []; store.set('tour', tour); store.set('start', null); store.set('route', null);
